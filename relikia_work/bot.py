@@ -1,32 +1,23 @@
-import os
-import json
 import asyncio
-import logging
+import base64
+import json
+import os
+import sys
+import time
 
-logging.basicConfig(level=logging.INFO)
-log = logging.getLogger("relikia")
+import aiohttp
 
-
-class RelikiaBot:
-    def __init__(self):
-        self.config = self._load_config()
-
-    def _load_config(self):
-        with open("config.json", "r", encoding="utf-8") as f:
-            return json.load(f)
-
-    async def start(self):
-        log.info("Iniciando Relikia...")
-        await self._load_modules()
-
-    async def _load_modules(self):
-        log.info("Modulos carregados")
+CONFIG_PATH = os.path.join(os.path.dirname(__file__), "config.json")
+API_BASE = os.environ.get("DISCORD_API_BASE", "https://discord.com/api/v10")
+ESPERA_FALHA_FATAL = int(os.environ.get("ESPERA_FALHA_FATAL", "300"))
 
 
-def main():
-    bot = RelikiaBot()
-    asyncio.run(bot.start())
+class TokenRecusado(Exception):
+    pass
 
 
-if __name__ == "__main__":
-    main()
+def limpar_token(valor) -> str:
+    t = str(valor or "").strip().strip("\"'").strip()
+    if t.lower().startswith("bot "):
+        t = t[4:].strip()
+    return t
