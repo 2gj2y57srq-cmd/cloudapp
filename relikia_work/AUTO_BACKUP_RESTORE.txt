@@ -1,0 +1,30 @@
+RELIkiADEV - RECUPERACAO AUTOMATICA ENTRE ATUALIZACOES
+
+COMPORTAMENTO
+- Ao iniciar, o bot verifica se a colecao principal do MongoDB ja tem dados.
+- Se a colecao estiver vazia (ou tiver apenas o marcador inicial), procura o
+  snapshot mais recente salvo no MongoDB/GridFS e restaura os documentos e
+  arquivos de dados locais antes de carregar as configuracoes padrao.
+- Se o banco ja tiver dados, nao sobrescreve nada: continua usando os dados
+  existentes, que permanecem no MongoDB mesmo quando o ZIP e substituido.
+- Gera snapshots automaticamente a cada 15 minutos e no backup manual.
+- Cada snapshot e guardado no MongoDB/GridFS, fora da pasta do projeto, e
+  tambem em disco como copia auxiliar. O GridFS suporta arquivos maiores que
+  o limite de 16 MB de um documento MongoDB.
+- O snapshot inclui documentos da colecao do bot e arquivos de database/.
+- A restauracao valida o ID do bot e a integridade do ZIP.
+
+REQUISITO PARA FUNCIONAR APOS TROCAR O ZIP
+- Mantenha o mesmo MongoDB (mongoURL e databaseName) e o mesmo botID.
+- A conta MongoDB precisa ter permissao de leitura/escrita para criar e ler
+  as colecoes GridFS `relikiadev_app_backups.files` e `.chunks`.
+- Nao apague o banco/colecao GridFS durante a atualizacao.
+- config.json e configs com tokens/credenciais nao sao restaurados; mantenha
+  essas credenciais configuradas no host.
+
+IMPORTANTE
+- Se trocar o MongoDB, mudar o databaseName/botID, ou apagar o banco inteiro,
+  o bot nao consegue localizar os snapshots antigos automaticamente.
+- A estrutura do servidor Discord (canais/cargos/mensagens) usa o backup de
+  servidor separado; a API do Discord nao permite recriar todos os dados de
+  membros e mensagens integralmente.
